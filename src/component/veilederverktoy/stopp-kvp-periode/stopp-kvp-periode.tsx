@@ -1,9 +1,21 @@
-import { BodyShort, LocalAlert } from '@navikt/ds-react';
+import { BodyShort, LocalAlert, VStack } from '@navikt/ds-react';
 import BegrunnelseForm, { BegrunnelseValues } from '../begrunnelseform/begrunnelse-form';
 import { useBrukerFnr } from '../../../store/app-store';
 import { useModalStore } from '../../../store/modal-store';
 import { stoppKvpOppfolging, useOppfolging } from '../../../api/veilarboppfolging';
-import { useVeilarbaktivitetData } from '../../../api/veilarbaktivitet';
+import { PlanlagtMote, useVeilarbaktivitetData } from '../../../api/veilarbaktivitet';
+import { toSimpleDateStr } from '../../../util/date-utils';
+
+function planlagteMoterTekst(moter: PlanlagtMote[]): string {
+    const datoer = [...moter]
+        .sort((a, b) => a.fraDato.localeCompare(b.fraDato))
+        .map(mote => toSimpleDateStr(mote.fraDato))
+        .join(', ');
+
+    return moter.length === 1
+        ? `Det er et planlagt møte ${datoer}, hvis du avslutter KVP nå blir møtet satt til avbrutt.`
+        : `Det er planlagte møter ${datoer}, hvis du avslutter KVP blir møtene satt til avbrutt.`;
+}
 
 function StoppKvpPeriode() {
     const brukerFnr = useBrukerFnr();
@@ -11,12 +23,7 @@ function StoppKvpPeriode() {
     const { showStoppKvpPeriodeKvitteringModal, showSpinnerModal, showErrorModal } = useModalStore();
     const { aktiviteter, isLoading, error } = useVeilarbaktivitetData(brukerFnr);
 
-    function harPlanlagteMoter() {
-        if (isLoading || error) return false;
-        if (aktiviteter?.planlagteMoter === undefined) return false;
-
-        return aktiviteter.planlagteMoter.length > 0;
-    }
+    const planlagteMoter = !isLoading && !error ? (aktiviteter?.planlagteMoter ?? []) : [];
 
     function stoppKvp({ begrunnelse }: BegrunnelseValues) {
         if (!brukerFnr) return;
@@ -36,15 +43,33 @@ function StoppKvpPeriode() {
             tekstariaLabel="Begrunnelse:"
             tittel="Avslutt periode i Kvalifiseringsprogrammet (KVP)"
             infoTekst={
-                <>
-                    {harPlanlagteMoter() && (
-                        <LocalAlert status="warning">Det finnes planlagte møter for brukeren.</LocalAlert>
+                <VStack gap="space-16">
+                    {planlagteMoter.length > 0 && (
+                        <LocalAlert status="warning">
+                            <LocalAlert.Header>
+                                <LocalAlert.Title as="h2">
+                                    {planlagteMoter.length === 1 ? 'Planlagt møte' : 'Planlagte møter'}
+                                </LocalAlert.Title>
+                            </LocalAlert.Header>
+                            <LocalAlert.Content>{planlagteMoterTekst(planlagteMoter)}</LocalAlert.Content>
+                        </LocalAlert>
+                    )}
+                    {error && (
+                        <LocalAlert status="warning">
+                            <LocalAlert.Header>
+                                <LocalAlert.Title as="h2">Kunne ikke sjekke planlagte møter</LocalAlert.Title>
+                            </LocalAlert.Header>
+                            <LocalAlert.Content>
+                                Vi fikk ikke sjekket om brukeren har planlagte møter. Hvis du avslutter KVP, blir
+                                eventuelle planlagte møter satt til avbrutt.
+                            </LocalAlert.Content>
+                        </LocalAlert>
                     )}
                     <BodyShort size="small">
                         KVP-perioden til brukeren er avsluttet. Veiledere i andre enheter har nå tilgang til dialoger,
                         aktiviteter og mål som er opprettet før og etter KVP-perioden.
                     </BodyShort>
-                </>
+                </VStack>
             }
             isLoading={false}
             maxLength={250}

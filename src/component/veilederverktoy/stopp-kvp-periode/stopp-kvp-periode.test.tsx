@@ -1,0 +1,112 @@
+import { ReactNode } from 'react';
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import StoppKvpPeriode from './stopp-kvp-periode';
+import { PlanlagtMote } from '../../../api/veilarbaktivitet';
+
+const mocks = vi.hoisted(() => ({
+    aktivitetData: {
+        aktiviteter: undefined as undefined | { planlagteMoter: PlanlagtMote[] | undefined },
+        isLoading: false,
+        error: undefined as undefined | Error
+    }
+}));
+
+vi.mock('../../../api/veilarbaktivitet', () => ({
+    useVeilarbaktivitetData: () => mocks.aktivitetData
+}));
+
+vi.mock('../../../api/veilarboppfolging', () => ({
+    useOppfolging: () => ({ mutate: vi.fn() }),
+    stoppKvpOppfolging: vi.fn()
+}));
+
+vi.mock('../../../store/app-store', () => ({
+    useBrukerFnr: () => '123'
+}));
+
+vi.mock('../../../store/modal-store', () => ({
+    useModalStore: () => ({
+        showStoppKvpPeriodeKvitteringModal: vi.fn(),
+        showSpinnerModal: vi.fn(),
+        showErrorModal: vi.fn()
+    })
+}));
+
+vi.mock('../begrunnelseform/begrunnelse-form', () => ({
+    default: ({ infoTekst }: { infoTekst: ReactNode }) => <div>{infoTekst}</div>
+}));
+
+const ETT_MOTE_TEKST = 'Det er et planlagt møte 03.12.2026, hvis du avslutter KVP nå blir møtet satt til avbrutt.';
+const FLERE_MOTER_TEKST =
+    'Det er planlagte møter 01.12.2026, 03.12.2026, hvis du avslutter KVP blir møtene satt til avbrutt.';
+const FEIL_TEKST =
+    'Vi fikk ikke sjekket om brukeren har planlagte møter. Hvis du avslutter KVP, blir eventuelle planlagte møter satt til avbrutt.';
+
+function settAktivitetData(data: Partial<typeof mocks.aktivitetData>) {
+    mocks.aktivitetData = { aktiviteter: undefined, isLoading: false, error: undefined, ...data };
+}
+
+function forventIngenAdvarsel() {
+    expect(screen.queryByText(/planlagt/i)).toBeNull();
+}
+
+describe('StoppKvpPeriode', () => {
+    afterEach(cleanup);
+
+    beforeEach(() => {
+        settAktivitetData({});
+    });
+
+    it('viser ikke advarsel når det ikke finnes planlagte møter', () => {
+        settAktivitetData({ aktiviteter: { planlagteMoter: [] } });
+        render(<StoppKvpPeriode />);
+
+        forventIngenAdvarsel();
+    });
+
+    it('viser advarsel med dato når det finnes ett planlagt møte', () => {
+        settAktivitetData({ aktiviteter: { planlagteMoter: [{ id: '1', fraDato: '2026-12-03T10:00:00' }] } });
+        render(<StoppKvpPeriode />);
+
+        expect(screen.getByText('Planlagt møte')).toBeTruthy();
+        expect(screen.getByText(ETT_MOTE_TEKST)).toBeTruthy();
+    });
+
+    it('viser advarsel med sorterte datoer når det finnes flere planlagte møter', () => {
+        settAktivitetData({
+            aktiviteter: {
+                planlagteMoter: [
+                    { id: '2', fraDato: '2026-12-03T10:00:00' },
+                    { id: '1', fraDato: '2026-12-01T09:00:00' }
+                ]
+            }
+        });
+        render(<StoppKvpPeriode />);
+
+        expect(screen.getByText('Planlagte møter')).toBeTruthy();
+        expect(screen.getByText(FLERE_MOTER_TEKST)).toBeTruthy();
+    });
+
+    it('viser ikke advarsel mens aktivitetsdata lastes', () => {
+        settAktivitetData({
+            aktiviteter: { planlagteMoter: [{ id: '1', fraDato: '2026-12-03T10:00:00' }] },
+            isLoading: true
+        });
+        render(<StoppKvpPeriode />);
+
+        forventIngenAdvarsel();
+    });
+
+    it('viser feilmelding i stedet for møteadvarsel når henting av aktivitetsdata feiler', () => {
+        settAktivitetData({
+            aktiviteter: { planlagteMoter: [{ id: '1', fraDato: '2026-12-03T10:00:00' }] },
+            error: new Error('feil')
+        });
+        render(<StoppKvpPeriode />);
+
+        expect(screen.getByText('Kunne ikke sjekke planlagte møter')).toBeTruthy();
+        expect(screen.getByText(FEIL_TEKST)).toBeTruthy();
+        expect(screen.queryByText(ETT_MOTE_TEKST)).toBeNull();
+    });
+});
