@@ -9,7 +9,7 @@ export const veilarbaktivitetHandlers: RequestHandler[] = [
 
         return HttpResponse.json(true);
     }),
-    http.post('/veilarbaktivitet/api/graphql', async () => {
+    http.post('/veilarbaktivitet/graphql', async () => {
         await delay(defaultNetworkResponseDelay);
         return HttpResponse.json(mockAktviteterGraphqlResponse);
     })

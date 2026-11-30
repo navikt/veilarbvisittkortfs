@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import StoppKvpPeriode from './stopp-kvp-periode';
 import { PlanlagtMote } from '../../../api/veilarbaktivitet';
@@ -67,7 +67,27 @@ describe('StoppKvpPeriode', () => {
 
         expect(screen.getByText('Planlagt møte')).toBeTruthy();
         expect(screen.getByText(ETT_MOTE_TEKST)).toBeTruthy();
-        expect(screen.getByRole('link', { name: '03.12.2026' }).getAttribute('href')).toBe('/aktivitet/vis/123456789');
+        expect(screen.getByRole('link', { name: '03.12.2026' }).getAttribute('href')).toBe(
+            '/aktivitetsplan/aktivitet/vis/123456789'
+        );
+    });
+
+    it('navigerer til aktiviteten uten å laste siden på nytt når en møtedato klikkes', () => {
+        settAktivitetData({ aktiviteter: { planlagteMoter: [{ id: '123456789', fraDato: '2026-12-03T10:00:00' }] } });
+        const pushState = vi.spyOn(window.history, 'pushState');
+        const visAktivitet = vi.fn();
+        window.addEventListener('visAktivitet', visAktivitet);
+        render(<StoppKvpPeriode />);
+
+        const ikkeAvbrutt = fireEvent.click(screen.getByRole('link', { name: '03.12.2026' }));
+
+        expect(ikkeAvbrutt).toBe(false);
+        expect(pushState).toHaveBeenCalledWith('', 'aktivitetsplan', '/aktivitetsplan/aktivitet/vis/123456789');
+        expect(visAktivitet).toHaveBeenCalledTimes(1);
+        expect((visAktivitet.mock.calls[0][0] as CustomEvent).detail).toBe('123456789');
+
+        window.removeEventListener('visAktivitet', visAktivitet);
+        pushState.mockRestore();
     });
 
     it('viser advarsel med sorterte datoer når det finnes flere planlagte møter', () => {
@@ -86,8 +106,8 @@ describe('StoppKvpPeriode', () => {
         const lenker = screen.getAllByRole('link');
         expect(lenker.map(lenke => lenke.textContent)).toEqual(['01.12.2026', '03.12.2026']);
         expect(lenker.map(lenke => lenke.getAttribute('href'))).toEqual([
-            '/aktivitet/vis/987654321',
-            '/aktivitet/vis/123456789'
+            '/aktivitetsplan/aktivitet/vis/987654321',
+            '/aktivitetsplan/aktivitet/vis/123456789'
         ]);
     });
 

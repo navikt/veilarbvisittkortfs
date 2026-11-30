@@ -1,4 +1,4 @@
-import { BodyShort, Link, List, LocalAlert, VStack } from '@navikt/ds-react';
+import { BodyShort, List, LocalAlert, VStack } from '@navikt/ds-react';
 import BegrunnelseForm, { BegrunnelseValues } from '../begrunnelseform/begrunnelse-form';
 import { useBrukerFnr } from '../../../store/app-store';
 import { useModalStore } from '../../../store/modal-store';
@@ -6,6 +6,7 @@ import { stoppKvpOppfolging, useOppfolging } from '../../../api/veilarboppfolgin
 import { PlanlagtMote, useVeilarbaktivitetData } from '../../../api/veilarbaktivitet';
 import { toSimpleDateStr } from '../../../util/date-utils';
 import { HttpError } from '../../../api/httpUtils';
+import AktivitetLenke from '../../components/aktivitetlenke/aktivitetlenke';
 
 function PlanlagteMoterVarsel({ moter, error }: { moter: PlanlagtMote[]; error?: HttpError }) {
     const sorterteMoter = [...moter].sort((a, b) => a.fraDato.localeCompare(b.fraDato));
@@ -30,7 +31,9 @@ function PlanlagteMoterVarsel({ moter, error }: { moter: PlanlagtMote[]; error?:
                         <List>
                             {sorterteMoter.map(mote => (
                                 <List.Item key={mote.id}>
-                                    <Link href={`/aktivitet/vis/${mote.id}`}>{toSimpleDateStr(mote.fraDato)}</Link>
+                                    <AktivitetLenke aktivitetId={mote.id}>
+                                        {toSimpleDateStr(mote.fraDato)}
+                                    </AktivitetLenke>
                                 </List.Item>
                             ))}
                         </List>
