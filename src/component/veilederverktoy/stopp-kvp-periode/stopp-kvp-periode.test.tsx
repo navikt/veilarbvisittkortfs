@@ -37,18 +37,14 @@ vi.mock('../begrunnelseform/begrunnelse-form', () => ({
     default: ({ infoTekst }: { infoTekst: ReactNode }) => <div>{infoTekst}</div>
 }));
 
-const ETT_MOTE_TEKST = 'Det er et planlagt møte 03.12.2026, hvis du avslutter KVP nå blir møtet satt til avbrutt.';
+const ETT_MOTE_TEKST = 'Det er et planlagt møte 03.12.2026. Hvis du avslutter KVP nå blir møtet satt til avbrutt.';
 const FLERE_MOTER_TEKST =
-    'Det er planlagte møter 01.12.2026, 03.12.2026, hvis du avslutter KVP blir møtene satt til avbrutt.';
+    'Det er planlagte møter 01.12.2026 og 03.12.2026. Hvis du avslutter KVP blir møtene satt til avbrutt.';
 const FEIL_TEKST =
     'Vi fikk ikke sjekket om brukeren har planlagte møter. Hvis du avslutter KVP, blir eventuelle planlagte møter satt til avbrutt.';
 
 function settAktivitetData(data: Partial<typeof mocks.aktivitetData>) {
     mocks.aktivitetData = { aktiviteter: undefined, isLoading: false, error: undefined, ...data };
-}
-
-function forventIngenAdvarsel() {
-    expect(screen.queryByText(/planlagt/i)).toBeNull();
 }
 
 describe('StoppKvpPeriode', () => {
@@ -62,11 +58,12 @@ describe('StoppKvpPeriode', () => {
         settAktivitetData({ aktiviteter: { planlagteMoter: [] } });
         render(<StoppKvpPeriode />);
 
-        forventIngenAdvarsel();
+        expect(screen.queryByText(/planlagt møte/i)).toBeNull();
+        expect(screen.queryByText(/Planlagte møter/i)).toBeNull();
     });
 
     it('viser advarsel med dato når det finnes ett planlagt møte', () => {
-        settAktivitetData({ aktiviteter: { planlagteMoter: [{ id: '1', fraDato: '2026-12-03T10:00:00' }] } });
+        settAktivitetData({ aktiviteter: { planlagteMoter: [{ id: '123456789', fraDato: '2026-12-03T10:00:00' }] } });
         render(<StoppKvpPeriode />);
 
         expect(screen.getByText('Planlagt møte')).toBeTruthy();
@@ -77,8 +74,8 @@ describe('StoppKvpPeriode', () => {
         settAktivitetData({
             aktiviteter: {
                 planlagteMoter: [
-                    { id: '2', fraDato: '2026-12-03T10:00:00' },
-                    { id: '1', fraDato: '2026-12-01T09:00:00' }
+                    { id: '123456789', fraDato: '2026-12-03T10:00:00' },
+                    { id: '987654321', fraDato: '2026-12-01T09:00:00' }
                 ]
             }
         });
@@ -90,12 +87,13 @@ describe('StoppKvpPeriode', () => {
 
     it('viser ikke advarsel mens aktivitetsdata lastes', () => {
         settAktivitetData({
-            aktiviteter: { planlagteMoter: [{ id: '1', fraDato: '2026-12-03T10:00:00' }] },
+            aktiviteter: { planlagteMoter: [{ id: '123456789', fraDato: '2026-12-03T10:00:00' }] },
             isLoading: true
         });
         render(<StoppKvpPeriode />);
 
-        forventIngenAdvarsel();
+        expect(screen.queryByText(/planlagt møte/i)).toBeNull();
+        expect(screen.queryByText(/Planlagte møter/i)).toBeNull();
     });
 
     it('viser feilmelding i stedet for møteadvarsel når henting av aktivitetsdata feiler', () => {

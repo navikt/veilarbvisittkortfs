@@ -9,12 +9,13 @@ import { toSimpleDateStr } from '../../../util/date-utils';
 function planlagteMoterTekst(moter: PlanlagtMote[]): string {
     const datoer = [...moter]
         .sort((a, b) => a.fraDato.localeCompare(b.fraDato))
-        .map(mote => toSimpleDateStr(mote.fraDato))
-        .join(', ');
+        .map(mote => toSimpleDateStr(mote.fraDato));
+
+    const datoerMedOg = datoer.length > 1 ? `${datoer.slice(0, -1).join(', ')} og ${datoer.slice(-1)}` : datoer[0];
 
     return moter.length === 1
-        ? `Det er et planlagt møte ${datoer}, hvis du avslutter KVP nå blir møtet satt til avbrutt.`
-        : `Det er planlagte møter ${datoer}, hvis du avslutter KVP blir møtene satt til avbrutt.`;
+        ? `Det er et planlagt møte ${datoerMedOg}. Hvis du avslutter KVP nå blir møtet satt til avbrutt.`
+        : `Det er planlagte møter ${datoerMedOg}. Hvis du avslutter KVP blir møtene satt til avbrutt.`;
 }
 
 function StoppKvpPeriode() {
