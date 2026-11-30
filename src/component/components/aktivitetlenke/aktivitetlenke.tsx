@@ -15,7 +15,7 @@ function AktivitetLenke({ aktivitetId, className, children }: AktivitetLenkeProp
     const gaaTilAktivitet = (event: MouseEvent) => {
         event.preventDefault();
         window.history.replaceState({}, 'aktivitetsplan', aktivitetLenke);
-        window.dispatchEvent(new CustomEvent('visAktivitet', { detail: aktivitetId }));
+        window.dispatchEvent(new CustomEvent('visAktivitetsplan', { detail: aktivitetId }));
         hideModal();
     };
 

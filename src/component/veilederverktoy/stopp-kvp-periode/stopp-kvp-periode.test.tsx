@@ -9,7 +9,8 @@ const mocks = vi.hoisted(() => ({
         aktiviteter: undefined as undefined | { planlagteMoter: PlanlagtMote[] | undefined },
         isLoading: false,
         error: undefined as undefined | Error
-    }
+    },
+    hideModal: vi.fn()
 }));
 
 vi.mock('../../../api/veilarbaktivitet', () => ({
@@ -29,7 +30,8 @@ vi.mock('../../../store/modal-store', () => ({
     useModalStore: () => ({
         showStoppKvpPeriodeKvitteringModal: vi.fn(),
         showSpinnerModal: vi.fn(),
-        showErrorModal: vi.fn()
+        showErrorModal: vi.fn(),
+        hideModal: mocks.hideModal
     })
 }));
 
@@ -47,10 +49,14 @@ function settAktivitetData(data: Partial<typeof mocks.aktivitetData>) {
 }
 
 describe('StoppKvpPeriode', () => {
-    afterEach(cleanup);
+    afterEach(() => {
+        cleanup();
+        vi.restoreAllMocks();
+    });
 
     beforeEach(() => {
         settAktivitetData({});
+        mocks.hideModal.mockClear();
     });
 
     it('viser ikke advarsel når det ikke finnes planlagte møter', () => {
@@ -72,22 +78,21 @@ describe('StoppKvpPeriode', () => {
         );
     });
 
-    it('navigerer til aktiviteten uten å laste siden på nytt når en møtedato klikkes', () => {
+    it('navigerer til aktiviteten og lukker modalen uten å laste siden på nytt når en møtedato klikkes', () => {
         settAktivitetData({ aktiviteter: { planlagteMoter: [{ id: '123456789', fraDato: '2026-12-03T10:00:00' }] } });
-        const pushState = vi.spyOn(window.history, 'pushState');
-        const visAktivitet = vi.fn();
-        window.addEventListener('visAktivitet', visAktivitet);
+        const replaceState = vi.spyOn(window.history, 'replaceState');
+        const visAktivitetsplan = vi.fn();
+        window.addEventListener('visAktivitetsplan', visAktivitetsplan);
         render(<StoppKvpPeriode />);
 
         const ikkeAvbrutt = fireEvent.click(screen.getByRole('link', { name: '03.12.2026' }));
+        window.removeEventListener('visAktivitetsplan', visAktivitetsplan);
 
         expect(ikkeAvbrutt).toBe(false);
-        expect(pushState).toHaveBeenCalledWith('', 'aktivitetsplan', '/aktivitetsplan/aktivitet/vis/123456789');
-        expect(visAktivitet).toHaveBeenCalledTimes(1);
-        expect((visAktivitet.mock.calls[0][0] as CustomEvent).detail).toBe('123456789');
-
-        window.removeEventListener('visAktivitet', visAktivitet);
-        pushState.mockRestore();
+        expect(replaceState).toHaveBeenCalledWith({}, 'aktivitetsplan', '/aktivitetsplan/aktivitet/vis/123456789');
+        expect(visAktivitetsplan).toHaveBeenCalledTimes(1);
+        expect((visAktivitetsplan.mock.calls[0][0] as CustomEvent).detail).toBe('123456789');
+        expect(mocks.hideModal).toHaveBeenCalledTimes(1);
     });
 
     it('viser advarsel med sorterte datoer når det finnes flere planlagte møter', () => {
