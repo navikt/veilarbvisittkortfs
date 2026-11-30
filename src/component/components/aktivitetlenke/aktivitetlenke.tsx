@@ -1,20 +1,22 @@
 import { MouseEvent, ReactNode } from 'react';
 import { Link } from '@navikt/ds-react';
+import { useModalStore } from '../../../store/modal-store';
 
-interface Props {
+interface AktivitetLenkeProps {
     aktivitetId?: string;
     className?: string;
     children: ReactNode;
 }
 
-function AktivitetLenke({ aktivitetId, className, children }: Props) {
+function AktivitetLenke({ aktivitetId, className, children }: AktivitetLenkeProps) {
+    const { hideModal } = useModalStore();
     const aktivitetLenke = aktivitetId ? `/aktivitetsplan/aktivitet/vis/${aktivitetId}` : `/aktivitetsplan/`;
 
     const gaaTilAktivitet = (event: MouseEvent) => {
         event.preventDefault();
-        window.history.pushState('', 'aktivitetsplan', aktivitetLenke);
-        // window.history.replaceState({}, 'aktivitetsplan', aktivitetLenke);
+        window.history.replaceState({}, 'aktivitetsplan', aktivitetLenke);
         window.dispatchEvent(new CustomEvent('visAktivitet', { detail: aktivitetId }));
+        hideModal();
     };
 
     return (
