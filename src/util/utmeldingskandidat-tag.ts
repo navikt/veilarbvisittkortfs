@@ -25,6 +25,8 @@ export function mapUtmeldingskandidatTag(
         case 'UKJENT_UTMELDINGSKANDIDAT':
         case 'IKKE_LENGER_SYKMELDT_UTEN_ARBEIDSGIVER':
             return 'Ikke lenger sykmeldt uten arbeidsgiver';
+        case 'IKKE_LENGER_SYKMELDT_MED_ARBEIDSGIVER':
+            return 'Ikke lenger sykmeldt med arbeidsgiver';
         case undefined:
         case null:
             return null;
