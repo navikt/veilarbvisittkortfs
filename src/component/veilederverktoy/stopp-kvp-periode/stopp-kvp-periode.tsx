@@ -1,21 +1,56 @@
-import { BodyShort, LocalAlert, VStack } from '@navikt/ds-react';
+import { BodyShort, Link, List, LocalAlert, VStack } from '@navikt/ds-react';
 import BegrunnelseForm, { BegrunnelseValues } from '../begrunnelseform/begrunnelse-form';
 import { useBrukerFnr } from '../../../store/app-store';
 import { useModalStore } from '../../../store/modal-store';
 import { stoppKvpOppfolging, useOppfolging } from '../../../api/veilarboppfolging';
 import { PlanlagtMote, useVeilarbaktivitetData } from '../../../api/veilarbaktivitet';
 import { toSimpleDateStr } from '../../../util/date-utils';
+import { HttpError } from '../../../api/httpUtils';
 
-function planlagteMoterTekst(moter: PlanlagtMote[]): string {
-    const datoer = [...moter]
-        .sort((a, b) => a.fraDato.localeCompare(b.fraDato))
-        .map(mote => toSimpleDateStr(mote.fraDato));
+function PlanlagteMoterVarsel({ moter, error }: { moter: PlanlagtMote[]; error?: HttpError }) {
+    const sorterteMoter = [...moter].sort((a, b) => a.fraDato.localeCompare(b.fraDato));
 
-    const datoerMedOg = datoer.length > 1 ? `${datoer.slice(0, -1).join(', ')} og ${datoer.slice(-1)}` : datoer[0];
+    return (
+        <>
+            {sorterteMoter.length > 0 && (
+                <LocalAlert status="warning">
+                    <LocalAlert.Header>
+                        <LocalAlert.Title as="h2">
+                            {sorterteMoter.length === 1 ? 'Planlagt møte' : 'Planlagte møter'}
+                        </LocalAlert.Title>
+                    </LocalAlert.Header>
+                    <LocalAlert.Content>
+                        <BodyShort>
+                            Hvis KVP avsluttes, blir{' '}
+                            {sorterteMoter.length === 1
+                                ? 'det planlagte møtet med følgende dato'
+                                : 'de planlagte møtene med følgende datoer'}{' '}
+                            satt til avbrutt:
+                        </BodyShort>
+                        <List>
+                            {sorterteMoter.map(mote => (
+                                <List.Item key={mote.id}>
+                                    <Link href={`/aktivitet/vis/${mote.id}`}>{toSimpleDateStr(mote.fraDato)}</Link>
+                                </List.Item>
+                            ))}
+                        </List>
+                    </LocalAlert.Content>
+                </LocalAlert>
+            )}
 
-    return moter.length === 1
-        ? `Det er et planlagt møte ${datoerMedOg}. Hvis du avslutter KVP nå blir møtet satt til avbrutt.`
-        : `Det er planlagte møter ${datoerMedOg}. Hvis du avslutter KVP blir møtene satt til avbrutt.`;
+            {error && (
+                <LocalAlert status="warning">
+                    <LocalAlert.Header>
+                        <LocalAlert.Title as="h2">Feil ved innlasting av møter</LocalAlert.Title>
+                    </LocalAlert.Header>
+                    <LocalAlert.Content>
+                        Vi fikk ikke sjekket om brukeren har planlagte møter. Hvis du avslutter KVP, blir eventuelle
+                        planlagte møter satt til avbrutt.
+                    </LocalAlert.Content>
+                </LocalAlert>
+            )}
+        </>
+    );
 }
 
 function StoppKvpPeriode() {
@@ -45,27 +80,7 @@ function StoppKvpPeriode() {
             tittel="Avslutt periode i Kvalifiseringsprogrammet (KVP)"
             infoTekst={
                 <VStack gap="space-16">
-                    {planlagteMoter.length > 0 && (
-                        <LocalAlert status="warning">
-                            <LocalAlert.Header>
-                                <LocalAlert.Title as="h2">
-                                    {planlagteMoter.length === 1 ? 'Planlagt møte' : 'Planlagte møter'}
-                                </LocalAlert.Title>
-                            </LocalAlert.Header>
-                            <LocalAlert.Content>{planlagteMoterTekst(planlagteMoter)}</LocalAlert.Content>
-                        </LocalAlert>
-                    )}
-                    {error && (
-                        <LocalAlert status="warning">
-                            <LocalAlert.Header>
-                                <LocalAlert.Title as="h2">Kunne ikke sjekke planlagte møter</LocalAlert.Title>
-                            </LocalAlert.Header>
-                            <LocalAlert.Content>
-                                Vi fikk ikke sjekket om brukeren har planlagte møter. Hvis du avslutter KVP, blir
-                                eventuelle planlagte møter satt til avbrutt.
-                            </LocalAlert.Content>
-                        </LocalAlert>
-                    )}
+                    <PlanlagteMoterVarsel moter={planlagteMoter} error={error} />
                     <BodyShort size="small">
                         KVP-perioden til brukeren er avsluttet. Veiledere i andre enheter har nå tilgang til dialoger,
                         aktiviteter og mål som er opprettet før og etter KVP-perioden.

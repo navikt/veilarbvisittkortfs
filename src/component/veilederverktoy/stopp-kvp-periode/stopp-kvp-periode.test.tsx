@@ -37,9 +37,8 @@ vi.mock('../begrunnelseform/begrunnelse-form', () => ({
     default: ({ infoTekst }: { infoTekst: ReactNode }) => <div>{infoTekst}</div>
 }));
 
-const ETT_MOTE_TEKST = 'Det er et planlagt møte 03.12.2026. Hvis du avslutter KVP nå blir møtet satt til avbrutt.';
-const FLERE_MOTER_TEKST =
-    'Det er planlagte møter 01.12.2026 og 03.12.2026. Hvis du avslutter KVP blir møtene satt til avbrutt.';
+const ETT_MOTE_TEKST = 'Hvis KVP avsluttes, blir det planlagte møtet med følgende dato satt til avbrutt:';
+const FLERE_MOTER_TEKST = 'Hvis KVP avsluttes, blir de planlagte møtene med følgende datoer satt til avbrutt:';
 const FEIL_TEKST =
     'Vi fikk ikke sjekket om brukeren har planlagte møter. Hvis du avslutter KVP, blir eventuelle planlagte møter satt til avbrutt.';
 
@@ -68,6 +67,7 @@ describe('StoppKvpPeriode', () => {
 
         expect(screen.getByText('Planlagt møte')).toBeTruthy();
         expect(screen.getByText(ETT_MOTE_TEKST)).toBeTruthy();
+        expect(screen.getByRole('link', { name: '03.12.2026' }).getAttribute('href')).toBe('/aktivitet/vis/123456789');
     });
 
     it('viser advarsel med sorterte datoer når det finnes flere planlagte møter', () => {
@@ -83,6 +83,12 @@ describe('StoppKvpPeriode', () => {
 
         expect(screen.getByText('Planlagte møter')).toBeTruthy();
         expect(screen.getByText(FLERE_MOTER_TEKST)).toBeTruthy();
+        const lenker = screen.getAllByRole('link');
+        expect(lenker.map(lenke => lenke.textContent)).toEqual(['01.12.2026', '03.12.2026']);
+        expect(lenker.map(lenke => lenke.getAttribute('href'))).toEqual([
+            '/aktivitet/vis/987654321',
+            '/aktivitet/vis/123456789'
+        ]);
     });
 
     it('viser ikke advarsel mens aktivitetsdata lastes', () => {
@@ -103,8 +109,9 @@ describe('StoppKvpPeriode', () => {
         });
         render(<StoppKvpPeriode />);
 
-        expect(screen.getByText('Kunne ikke sjekke planlagte møter')).toBeTruthy();
+        expect(screen.getByText('Feil ved innlasting av møter')).toBeTruthy();
         expect(screen.getByText(FEIL_TEKST)).toBeTruthy();
         expect(screen.queryByText(ETT_MOTE_TEKST)).toBeNull();
+        expect(screen.queryByRole('link')).toBeNull();
     });
 });
