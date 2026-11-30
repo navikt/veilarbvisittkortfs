@@ -20,7 +20,7 @@ export interface AktivitetData {
     planlagteMoter: PlanlagtMote[] | undefined;
 }
 
-const graphqlUrl = '/veilarbaktivitet/api/graphql';
+const graphqlUrl = '/veilarbaktivitet/graphql';
 
 const graphqlQuery = `
     query hentAktivtetsData($fnr: String!) {
