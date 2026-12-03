@@ -39,10 +39,12 @@ vi.mock('../begrunnelseform/begrunnelse-form', () => ({
     default: ({ infoTekst }: { infoTekst: ReactNode }) => <div>{infoTekst}</div>
 }));
 
-const ETT_MOTE_TEKST = 'Hvis KVP avsluttes, blir det planlagte møtet med følgende dato satt til avbrutt:';
-const FLERE_MOTER_TEKST = 'Hvis KVP avsluttes, blir de planlagte møtene med følgende datoer satt til avbrutt:';
+const ETT_MOTE_TEKST =
+    'Hvis KVP avsluttes, blir det ikke ferdigstilte møtet eller referatet med følgende dato satt til avbrutt:';
+const FLERE_MOTER_TEKST =
+    'Hvis KVP avsluttes, blir de ikke ferdigstilte møtene eller referatene med følgende datoer satt til avbrutt:';
 const FEIL_TEKST =
-    'Vi fikk ikke sjekket om brukeren har planlagte møter. Hvis du avslutter KVP, blir eventuelle planlagte møter satt til avbrutt.';
+    'Vi fikk ikke sjekket om brukeren har ikke ferdigstilte møter eller referater. Hvis du avslutter KVP, blir eventuelle ikke ferdigstilte møter eller referater satt til avbrutt.';
 
 function settAktivitetData(data: Partial<typeof mocks.aktivitetData>) {
     mocks.aktivitetData = { aktiviteter: undefined, isLoading: false, error: undefined, ...data };
@@ -63,23 +65,59 @@ describe('StoppKvpPeriode', () => {
         settAktivitetData({ aktiviteter: { planlagteMoter: [] } });
         render(<StoppKvpPeriode />);
 
-        expect(screen.queryByText(/planlagt møte/i)).toBeNull();
-        expect(screen.queryByText(/Planlagte møter/i)).toBeNull();
+        expect(screen.queryByRole('heading')).toBeNull();
+        expect(screen.queryByRole('link')).toBeNull();
+    });
+
+    it('viser ikke advarsel når ingen møter har kontorsperre', () => {
+        settAktivitetData({
+            aktiviteter: {
+                planlagteMoter: [{ id: '123456789', fraDato: '2026-12-03T10:00:00', kontorsperreEnhetId: null }]
+            }
+        });
+        render(<StoppKvpPeriode />);
+
+        expect(screen.queryByRole('heading')).toBeNull();
+        expect(screen.queryByRole('link')).toBeNull();
     });
 
     it('viser advarsel med dato når det finnes ett planlagt møte', () => {
-        settAktivitetData({ aktiviteter: { planlagteMoter: [{ id: '123456789', fraDato: '2026-12-03T10:00:00' }] } });
+        settAktivitetData({
+            aktiviteter: {
+                planlagteMoter: [{ id: '123456789', fraDato: '2026-12-03T10:00:00', kontorsperreEnhetId: '0123' }]
+            }
+        });
         render(<StoppKvpPeriode />);
 
-        expect(screen.getByText('Planlagt møte')).toBeTruthy();
+        expect(screen.getByText('Ikke ferdigstilt møte eller samtalereferat')).toBeTruthy();
         expect(screen.getByText(ETT_MOTE_TEKST)).toBeTruthy();
         expect(screen.getByRole('link', { name: '03.12.2026' }).getAttribute('href')).toBe(
             '/aktivitetsplan/aktivitet/vis/123456789'
         );
     });
 
+    it('viser entallstekst og bare møtet med kontorsperre når øvrige møter ikke har kontorsperre', () => {
+        settAktivitetData({
+            aktiviteter: {
+                planlagteMoter: [
+                    { id: '123456789', fraDato: '2026-12-03T10:00:00', kontorsperreEnhetId: '0123' },
+                    { id: '987654321', fraDato: '2026-12-01T09:00:00', kontorsperreEnhetId: null }
+                ]
+            }
+        });
+        render(<StoppKvpPeriode />);
+
+        expect(screen.getByText('Ikke ferdigstilt møte eller samtalereferat')).toBeTruthy();
+        expect(screen.getByText(ETT_MOTE_TEKST)).toBeTruthy();
+        expect(screen.getAllByRole('link').map(lenke => lenke.textContent)).toEqual(['03.12.2026']);
+    });
+
     it('navigerer til aktiviteten og lukker modalen uten å laste siden på nytt når en møtedato klikkes', () => {
-        settAktivitetData({ aktiviteter: { planlagteMoter: [{ id: '123456789', fraDato: '2026-12-03T10:00:00' }] } });
+        settAktivitetData({
+            aktiviteter: {
+                planlagteMoter: [{ id: '123456789', fraDato: '2026-12-03T10:00:00', kontorsperreEnhetId: '0123' }]
+            }
+        });
         const replaceState = vi.spyOn(window.history, 'replaceState');
         const visAktivitetsplan = vi.fn();
         window.addEventListener('visAktivitetsplan', visAktivitetsplan);
@@ -99,14 +137,15 @@ describe('StoppKvpPeriode', () => {
         settAktivitetData({
             aktiviteter: {
                 planlagteMoter: [
-                    { id: '123456789', fraDato: '2026-12-03T10:00:00' },
-                    { id: '987654321', fraDato: '2026-12-01T09:00:00' }
+                    { id: '123456789', fraDato: '2026-12-03T10:00:00', kontorsperreEnhetId: '0123' },
+                    { id: '555555555', fraDato: '2026-12-02T09:00:00', kontorsperreEnhetId: null },
+                    { id: '987654321', fraDato: '2026-12-01T09:00:00', kontorsperreEnhetId: '0123' }
                 ]
             }
         });
         render(<StoppKvpPeriode />);
 
-        expect(screen.getByText('Planlagte møter')).toBeTruthy();
+        expect(screen.getByText('Ikke ferdigstilte møter eller samtalereferater')).toBeTruthy();
         expect(screen.getByText(FLERE_MOTER_TEKST)).toBeTruthy();
         const lenker = screen.getAllByRole('link');
         expect(lenker.map(lenke => lenke.textContent)).toEqual(['01.12.2026', '03.12.2026']);
@@ -118,18 +157,22 @@ describe('StoppKvpPeriode', () => {
 
     it('viser ikke advarsel mens aktivitetsdata lastes', () => {
         settAktivitetData({
-            aktiviteter: { planlagteMoter: [{ id: '123456789', fraDato: '2026-12-03T10:00:00' }] },
+            aktiviteter: {
+                planlagteMoter: [{ id: '123456789', fraDato: '2026-12-03T10:00:00', kontorsperreEnhetId: '0123' }]
+            },
             isLoading: true
         });
         render(<StoppKvpPeriode />);
 
-        expect(screen.queryByText(/planlagt møte/i)).toBeNull();
-        expect(screen.queryByText(/Planlagte møter/i)).toBeNull();
+        expect(screen.queryByRole('heading')).toBeNull();
+        expect(screen.queryByRole('link')).toBeNull();
     });
 
     it('viser feilmelding i stedet for møteadvarsel når henting av aktivitetsdata feiler', () => {
         settAktivitetData({
-            aktiviteter: { planlagteMoter: [{ id: '1', fraDato: '2026-12-03T10:00:00' }] },
+            aktiviteter: {
+                planlagteMoter: [{ id: '1', fraDato: '2026-12-03T10:00:00', kontorsperreEnhetId: '0123' }]
+            },
             error: new Error('feil')
         });
         render(<StoppKvpPeriode />);
