@@ -5,6 +5,7 @@ import { GraphqlResponse } from './GraphqlUtils';
 export type PlanlagtMote = {
     id: string;
     fraDato: string;
+    kontorsperreEnhetId: string | null;
 };
 
 export interface VeilarbAktivitetGraphqlRequest {
@@ -24,9 +25,10 @@ const graphqlUrl = '/veilarbaktivitet/graphql';
 
 const graphqlQuery = `
     query hentAktivtetsData($fnr: String!) {
-        planlagteMoter(fnr: $fnr) {
+        ikkeFerdigstilteMoterEllerReferater(fnr: $fnr) {
             id
             fraDato
+            kontorsperreEnhetId
         }
     }
 `;

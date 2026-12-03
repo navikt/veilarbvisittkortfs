@@ -9,7 +9,11 @@ import { HttpError } from '../../../api/httpUtils';
 import AktivitetLenke from '../../components/aktivitetlenke/aktivitetlenke';
 
 function PlanlagteMoterVarsel({ moter, error }: { moter: PlanlagtMote[]; error?: HttpError }) {
-    const sorterteMoter = [...moter].sort((a, b) => a.fraDato.localeCompare(b.fraDato));
+    const sorterteMoter = moter
+        .toSorted((a, b) => {
+            return a.fraDato.localeCompare(b.fraDato);
+        })
+        .filter(mote => mote.kontorsperreEnhetId !== null);
 
     return (
         <>
@@ -17,15 +21,17 @@ function PlanlagteMoterVarsel({ moter, error }: { moter: PlanlagtMote[]; error?:
                 <LocalAlert status="warning">
                     <LocalAlert.Header>
                         <LocalAlert.Title as="h2">
-                            {sorterteMoter.length === 1 ? 'Planlagt møte' : 'Planlagte møter'}
+                            {sorterteMoter.length === 1
+                                ? 'Ikke ferdigstilt møte eller samtalereferat'
+                                : 'Ikke ferdigstilte møter eller samtalereferater'}
                         </LocalAlert.Title>
                     </LocalAlert.Header>
                     <LocalAlert.Content>
                         <BodyShort>
                             Hvis KVP avsluttes, blir{' '}
                             {sorterteMoter.length === 1
-                                ? 'det planlagte møtet med følgende dato'
-                                : 'de planlagte møtene med følgende datoer'}{' '}
+                                ? 'det ikke ferdigstilte møtet eller referatet med følgende dato'
+                                : 'de ikke ferdigstilte møtene eller referatene med følgende datoer'}{' '}
                             satt til avbrutt:
                         </BodyShort>
                         <List>
@@ -47,8 +53,8 @@ function PlanlagteMoterVarsel({ moter, error }: { moter: PlanlagtMote[]; error?:
                         <LocalAlert.Title as="h2">Feil ved innlasting av møter</LocalAlert.Title>
                     </LocalAlert.Header>
                     <LocalAlert.Content>
-                        Vi fikk ikke sjekket om brukeren har planlagte møter. Hvis du avslutter KVP, blir eventuelle
-                        planlagte møter satt til avbrutt.
+                        Vi fikk ikke sjekket om brukeren har ikke ferdigstilte møter eller referater. Hvis du avslutter
+                        KVP, blir eventuelle ikke ferdigstilte møter eller referater satt til avbrutt.
                     </LocalAlert.Content>
                 </LocalAlert>
             )}
