@@ -21,11 +21,16 @@ export const mockAktviteterGraphqlResponse: GraphqlResponse<AktivitetsDataGraphq
         planlagteMoter: [
             {
                 id: '1',
+                fraDato: '2024-04-01',
+                kontorsperreEnhetId: null
+            },
+            {
+                id: '2',
                 fraDato: '2024-06-01',
                 kontorsperreEnhetId: '0123'
             },
             {
-                id: '2',
+                id: '3',
                 fraDato: '2024-06-15',
                 kontorsperreEnhetId: '0123'
             }
