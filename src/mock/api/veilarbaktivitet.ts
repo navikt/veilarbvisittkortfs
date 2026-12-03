@@ -18,7 +18,7 @@ export const veilarbaktivitetHandlers: RequestHandler[] = [
 export const mockAktviteterGraphqlResponse: GraphqlResponse<AktivitetsDataGraphqlResponse> = {
     errors: [],
     data: {
-        planlagteMoter: [
+        ikkeFerdigstilteMoterEllerReferater: [
             {
                 id: '1',
                 fraDato: '2024-04-01',

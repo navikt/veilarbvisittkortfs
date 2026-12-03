@@ -6,7 +6,7 @@ import { PlanlagtMote } from '../../../api/veilarbaktivitet';
 
 const mocks = vi.hoisted(() => ({
     aktivitetData: {
-        aktiviteter: undefined as undefined | { planlagteMoter: PlanlagtMote[] | undefined },
+        aktiviteter: undefined as undefined | { ikkeFerdigstilteMoterEllerReferater: PlanlagtMote[] | undefined },
         isLoading: false,
         error: undefined as undefined | Error
     },
@@ -62,7 +62,7 @@ describe('StoppKvpPeriode', () => {
     });
 
     it('viser ikke advarsel når det ikke finnes planlagte møter', () => {
-        settAktivitetData({ aktiviteter: { planlagteMoter: [] } });
+        settAktivitetData({ aktiviteter: { ikkeFerdigstilteMoterEllerReferater: [] } });
         render(<StoppKvpPeriode />);
 
         expect(screen.queryByRole('heading')).toBeNull();
@@ -72,7 +72,9 @@ describe('StoppKvpPeriode', () => {
     it('viser ikke advarsel når ingen møter har kontorsperre', () => {
         settAktivitetData({
             aktiviteter: {
-                planlagteMoter: [{ id: '123456789', fraDato: '2026-12-03T10:00:00', kontorsperreEnhetId: null }]
+                ikkeFerdigstilteMoterEllerReferater: [
+                    { id: '123456789', fraDato: '2026-12-03T10:00:00', kontorsperreEnhetId: null }
+                ]
             }
         });
         render(<StoppKvpPeriode />);
@@ -84,7 +86,9 @@ describe('StoppKvpPeriode', () => {
     it('viser advarsel med dato når det finnes ett planlagt møte', () => {
         settAktivitetData({
             aktiviteter: {
-                planlagteMoter: [{ id: '123456789', fraDato: '2026-12-03T10:00:00', kontorsperreEnhetId: '0123' }]
+                ikkeFerdigstilteMoterEllerReferater: [
+                    { id: '123456789', fraDato: '2026-12-03T10:00:00', kontorsperreEnhetId: '0123' }
+                ]
             }
         });
         render(<StoppKvpPeriode />);
@@ -99,7 +103,7 @@ describe('StoppKvpPeriode', () => {
     it('viser entallstekst og bare møtet med kontorsperre når øvrige møter ikke har kontorsperre', () => {
         settAktivitetData({
             aktiviteter: {
-                planlagteMoter: [
+                ikkeFerdigstilteMoterEllerReferater: [
                     { id: '123456789', fraDato: '2026-12-03T10:00:00', kontorsperreEnhetId: '0123' },
                     { id: '987654321', fraDato: '2026-12-01T09:00:00', kontorsperreEnhetId: null }
                 ]
@@ -115,7 +119,9 @@ describe('StoppKvpPeriode', () => {
     it('navigerer til aktiviteten og lukker modalen uten å laste siden på nytt når en møtedato klikkes', () => {
         settAktivitetData({
             aktiviteter: {
-                planlagteMoter: [{ id: '123456789', fraDato: '2026-12-03T10:00:00', kontorsperreEnhetId: '0123' }]
+                ikkeFerdigstilteMoterEllerReferater: [
+                    { id: '123456789', fraDato: '2026-12-03T10:00:00', kontorsperreEnhetId: '0123' }
+                ]
             }
         });
         const replaceState = vi.spyOn(window.history, 'replaceState');
@@ -136,7 +142,7 @@ describe('StoppKvpPeriode', () => {
     it('viser advarsel med sorterte datoer når det finnes flere planlagte møter', () => {
         settAktivitetData({
             aktiviteter: {
-                planlagteMoter: [
+                ikkeFerdigstilteMoterEllerReferater: [
                     { id: '123456789', fraDato: '2026-12-03T10:00:00', kontorsperreEnhetId: '0123' },
                     { id: '555555555', fraDato: '2026-12-02T09:00:00', kontorsperreEnhetId: null },
                     { id: '987654321', fraDato: '2026-12-01T09:00:00', kontorsperreEnhetId: '0123' }
@@ -158,7 +164,9 @@ describe('StoppKvpPeriode', () => {
     it('viser ikke advarsel mens aktivitetsdata lastes', () => {
         settAktivitetData({
             aktiviteter: {
-                planlagteMoter: [{ id: '123456789', fraDato: '2026-12-03T10:00:00', kontorsperreEnhetId: '0123' }]
+                ikkeFerdigstilteMoterEllerReferater: [
+                    { id: '123456789', fraDato: '2026-12-03T10:00:00', kontorsperreEnhetId: '0123' }
+                ]
             },
             isLoading: true
         });
@@ -171,7 +179,9 @@ describe('StoppKvpPeriode', () => {
     it('viser feilmelding i stedet for møteadvarsel når henting av aktivitetsdata feiler', () => {
         settAktivitetData({
             aktiviteter: {
-                planlagteMoter: [{ id: '1', fraDato: '2026-12-03T10:00:00', kontorsperreEnhetId: '0123' }]
+                ikkeFerdigstilteMoterEllerReferater: [
+                    { id: '1', fraDato: '2026-12-03T10:00:00', kontorsperreEnhetId: '0123' }
+                ]
             },
             error: new Error('feil')
         });

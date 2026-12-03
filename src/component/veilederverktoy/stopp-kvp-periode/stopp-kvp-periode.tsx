@@ -10,10 +10,10 @@ import AktivitetLenke from '../../components/aktivitetlenke/aktivitetlenke';
 
 function PlanlagteMoterVarsel({ moter, error }: { moter: PlanlagtMote[]; error?: HttpError }) {
     const sorterteMoter = moter
+        .filter(mote => mote.kontorsperreEnhetId !== null)
         .toSorted((a, b) => {
             return a.fraDato.localeCompare(b.fraDato);
-        })
-        .filter(mote => mote.kontorsperreEnhetId !== null);
+        });
 
     return (
         <>
@@ -68,7 +68,7 @@ function StoppKvpPeriode() {
     const { showStoppKvpPeriodeKvitteringModal, showSpinnerModal, showErrorModal } = useModalStore();
     const { aktiviteter, isLoading, error } = useVeilarbaktivitetData(brukerFnr);
 
-    const planlagteMoter = !isLoading && !error ? (aktiviteter?.planlagteMoter ?? []) : [];
+    const planlagteMoter = !isLoading && !error ? (aktiviteter?.ikkeFerdigstilteMoterEllerReferater ?? []) : [];
 
     function stoppKvp({ begrunnelse }: BegrunnelseValues) {
         if (!brukerFnr) return;
