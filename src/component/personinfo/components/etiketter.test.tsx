@@ -428,7 +428,69 @@ describe('Etiketter', () => {
         expect(screen.queryByRole('alert')).toBeNull();
     });
 
+    test.each([
+        { code: 'INGEN_TILGANG', status: 403, tittel: 'Du har ikke tilgang til personen' },
+        { code: 'IKKE_AUTENTISERT', status: 401, tittel: 'Ikke autentisert' }
+    ])('viser warning-infokort ved $code fra GraphQL og HTTP', async ({ code, status, tittel }) => {
+        for (const response of [
+            () =>
+                HttpResponse.json({
+                    data: { visittkortEtiketter: null },
+                    errors: [{ message: code, path: ['visittkortEtiketter'], extensions: { code } }]
+                }),
+            () => new HttpResponse(null, { status })
+        ]) {
+            server.use(http.post('/veilarbperson/graphql', response));
+
+            const { container, unmount } = renderEtiketter();
+
+            const feilmelding = await screen.findByRole('alert');
+            expect(feilmelding.closest('.etikett-status')?.getAttribute('data-color')).toBe('warning');
+            expect(screen.getByText(tittel)).toBeTruthy();
+            expect(screen.queryByText(/Prøv igjen senere/)).toBeNull();
+            expect(container.querySelector('.etikett-container')).toBeNull();
+            unmount();
+        }
+    });
+
+    test('viser tilgangsfeil fremfor etiketter selv om responsen inneholder data', async () => {
+        server.use(
+            http.post('/veilarbperson/graphql', () =>
+                HttpResponse.json({
+                    data: { visittkortEtiketter: { ...tommeEtiketter, dod: 'DOD' } },
+                    errors: [
+                        {
+                            message: 'Ingen tilgang',
+                            path: ['visittkortEtiketter'],
+                            extensions: { code: 'INGEN_TILGANG' }
+                        }
+                    ]
+                })
+            )
+        );
+
+        renderEtiketter();
+
+        expect(await screen.findByText('Du har ikke tilgang til personen')).toBeTruthy();
+        expect(screen.queryByText('Død')).toBeNull();
+    });
+
     test.each<[string, () => Response]>([
+        ...[
+            'UGYLDIG_FORESPORSEL',
+            'PERSON_IKKE_FUNNET',
+            'UGYLDIG_KILDESVAR',
+            'KILDE_IKKE_KONFIGURERT',
+            'INTERN_FEIL',
+            'UKJENT_FEILKODE'
+        ].map((code): [string, () => Response] => [
+            code,
+            () =>
+                HttpResponse.json({
+                    data: { visittkortEtiketter: null },
+                    errors: [{ message: code, path: ['visittkortEtiketter'], extensions: { code } }]
+                })
+        ]),
         ['HTTP-feil', () => new HttpResponse(null, { status: 500 })],
         ['nettverksfeil', () => HttpResponse.error()],
         [

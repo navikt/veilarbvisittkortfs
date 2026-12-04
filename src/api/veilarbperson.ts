@@ -68,6 +68,13 @@ interface VisittkortEtiketterResultat {
     feilendeEtiketter: (keyof VisittkortEtiketter)[];
 }
 
+export class VisittkortEtiketterError extends Error {
+    constructor(readonly code: string) {
+        super('Kunne ikke laste etiketter');
+        this.name = 'VisittkortEtiketterError';
+    }
+}
+
 function erEtikettfelt(
     felt: string | number | undefined,
     etiketter: VisittkortEtiketter
@@ -86,6 +93,13 @@ export const useVisittkortEtiketter = (fnr: string | undefined) =>
                 { query: visittkortEtiketterQuery, variables: { fnr, behandlingsnummer } },
                 { withCredentials: true }
             );
+
+            const overordnetFeil = response?.errors?.find(
+                feil => !feil.path || (feil.path.length === 1 && feil.path[0] === 'visittkortEtiketter')
+            );
+            if (overordnetFeil) {
+                throw new VisittkortEtiketterError(overordnetFeil.extensions?.code ?? 'INTERN_FEIL');
+            }
 
             if (!response?.data?.visittkortEtiketter) {
                 throw new Error('Kunne ikke laste etiketter');
