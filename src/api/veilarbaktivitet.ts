@@ -14,11 +14,11 @@ export interface VeilarbAktivitetGraphqlRequest {
 }
 
 export interface AktivitetsDataGraphqlResponse {
-    planlagteMoter: PlanlagtMote[] | null;
+    ikkeFerdigstilteMoterEllerReferater: PlanlagtMote[] | null;
 }
 
 export interface AktivitetData {
-    planlagteMoter: PlanlagtMote[] | undefined;
+    ikkeFerdigstilteMoterEllerReferater: PlanlagtMote[] | undefined;
 }
 
 const graphqlUrl = '/veilarbaktivitet/graphql';
@@ -41,7 +41,7 @@ const mapTilAktivitetsData = (data: GraphqlResponse<AktivitetsDataGraphqlRespons
     }
     if (!data.data) throw new Error(`Forventet "data" i graphql response men fikk ingenting`);
     return {
-        planlagteMoter: data.data.planlagteMoter || undefined
+        ikkeFerdigstilteMoterEllerReferater: data.data.ikkeFerdigstilteMoterEllerReferater || undefined
     };
 };
 
