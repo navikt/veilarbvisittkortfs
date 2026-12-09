@@ -1,6 +1,7 @@
 import './etiketter.less';
-import { useVisittkortEtiketter, VisittkortEtiketter } from '../../../api/veilarbperson';
-import { HStack, InlineMessage, Loader, Tag, TagProps } from '@navikt/ds-react';
+import { useVisittkortEtiketter, VisittkortEtiketter, VisittkortEtiketterError } from '../../../api/veilarbperson';
+import { HStack, InfoCard, InlineMessage, Loader, Tag, TagProps } from '@navikt/ds-react';
+import { HttpError } from '../../../api/httpUtils';
 import { mapUtmeldingskandidatTag } from '../../../util/utmeldingskandidat-tag';
 
 interface Etikettprops extends Omit<TagProps, 'variant'> {
@@ -57,16 +58,44 @@ const BaseDod = ({ visible, title, children }: Etikettprops) =>
         </Tag>
     );
 
+function EtiketterFeil({ error }: { error: Error }) {
+    const ingenTilgang =
+        (error instanceof VisittkortEtiketterError && error.code === 'INGEN_TILGANG') ||
+        (error instanceof HttpError && error.response?.status === 403);
+    const ikkeAutentisert =
+        (error instanceof VisittkortEtiketterError && error.code === 'IKKE_AUTENTISERT') ||
+        (error instanceof HttpError && error.response?.status === 401);
+
+    if (ingenTilgang || ikkeAutentisert) {
+        return (
+            <InfoCard className="etikett-status" data-color="warning" size="small" role="alert">
+                <InfoCard.Header>
+                    <InfoCard.Title>
+                        {ingenTilgang ? 'Du har ikke tilgang til personen' : 'Ikke autentisert'}
+                    </InfoCard.Title>
+                </InfoCard.Header>
+                <InfoCard.Content>
+                    {ingenTilgang
+                        ? 'Etikettene kan ikke vises.'
+                        : 'Etikettene kan ikke vises fordi forespørselen ikke er autentisert. Prøv å laste siden på nytt.'}
+                </InfoCard.Content>
+            </InfoCard>
+        );
+    }
+
+    return (
+        <InlineMessage className="etikett-status" status="error" size="small" role="alert">
+            Kunne ikke hente etiketter. Har ikke status for bl.a. adressebeskyttelse og sikkerhetstiltak. Prøv igjen
+            senere.
+        </InlineMessage>
+    );
+}
+
 function Etiketter({ brukerFnr }: { brukerFnr: string }) {
     const { data, error, isLoading } = useVisittkortEtiketter(brukerFnr);
 
     if (error) {
-        return (
-            <InlineMessage className="etikett-status" status="error" size="small" role="alert">
-                Kunne ikke hente etiketter. Har ikke status for bl.a. adressebeskyttelse og sikkerhetstiltak. Prøv igjen
-                senere.
-            </InlineMessage>
-        );
+        return <EtiketterFeil error={error} />;
     }
 
     if (isLoading) {
