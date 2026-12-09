@@ -76,7 +76,7 @@ function EtiketterFeil({ error }: { error: Error }) {
                 </InfoCard.Header>
                 <InfoCard.Content>
                     {ingenTilgang
-                        ? 'Etikettene kan derfor ikke vises.'
+                        ? 'Etikettene kan ikke vises.'
                         : 'Etikettene kan ikke vises fordi forespørselen ikke er autentisert. Prøv å laste siden på nytt.'}
                 </InfoCard.Content>
             </InfoCard>
