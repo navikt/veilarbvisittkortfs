@@ -11,17 +11,17 @@ import { delay, http, HttpResponse, RequestHandler } from 'msw';
 import { GraphqlResponse } from '../../api/GraphqlUtils';
 
 const mockAvslutningStatus: AvslutningStatus = {
-    kanAvslutte: false,
+    kanAvslutte: true,
     underOppfolging: true,
     inaktiveringsDato: null,
-    underKvp: true,
+    underKvp: false,
     erIserv: true,
-    harAktiveTiltaksdeltakelser: true,
-    erDeltakerIUngdomsprogrammet: true,
-    erArbeidssoeker: true,
+    harAktiveTiltaksdeltakelser: false,
+    erDeltakerIUngdomsprogrammet: false,
+    erArbeidssoeker: false,
     harAap: true,
-    erSykmeldtUtenArbeidsgiver: true,
-    harUforetrygd: false
+    erSykmeldtUtenArbeidsgiver: false,
+    harUforetrygd: true
 };
 
 const mockOppfolgingAvsluttetStatus: AvslutningStatus = {
