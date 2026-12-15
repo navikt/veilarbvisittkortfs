@@ -9,28 +9,19 @@ import { AvsluttOppfolgingInfoText } from './avslutt-oppfolging-info-text';
 interface Props {
     harUtkast: ReturnType<typeof useHarUtkast>['data'];
     harUbehandledeDialoger: boolean;
-    harAapOgInnvilgetUforetrygd: boolean;
-    erSykmeldtUtenArbeidsgiverOgInnvilgetUforetrygd: boolean;
+    brukerFnr: string;
     handleSubmit: (values: BegrunnelseValues) => void;
     formikRef: RefObject<FormikProps<BegrunnelseValues> | null>;
 }
 
-export function KanAvsluttesInnhold({
-    harUtkast,
-    harUbehandledeDialoger,
-    harAapOgInnvilgetUforetrygd,
-    erSykmeldtUtenArbeidsgiverOgInnvilgetUforetrygd,
-    handleSubmit,
-    formikRef
-}: Props) {
+export function KanAvsluttesInnhold({ harUtkast, harUbehandledeDialoger, brukerFnr, handleSubmit, formikRef }: Props) {
     return (
         <Formik<BegrunnelseValues> initialValues={{ begrunnelse: '' }} onSubmit={handleSubmit} innerRef={formikRef}>
             <>
                 <AvsluttOppfolgingInfoText
                     harUbehandledeDialoger={harUbehandledeDialoger}
                     harUtkast={harUtkast}
-                    harAapOgInnvilgetUforetrygd={harAapOgInnvilgetUforetrygd}
-                    erSykmeldtUtenArbeidsgiverOgInnvilgetUforetrygd={erSykmeldtUtenArbeidsgiverOgInnvilgetUforetrygd}
+                    brukerFnr={brukerFnr}
                 />
                 <Form>
                     <BegrunnelseTextArea tekstariaLabel="Begrunnelse" />

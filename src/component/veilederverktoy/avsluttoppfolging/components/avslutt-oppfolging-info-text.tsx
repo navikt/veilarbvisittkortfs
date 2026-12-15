@@ -1,19 +1,20 @@
 import { Alert, BodyShort } from '@navikt/ds-react';
 import { useHarUtkast } from '../../../../api/veilarbvedtaksstotte';
+import { useAvsluttOppfolgingStatus } from '../../../../api/veilarboppfolging';
 
 interface Props {
     harUtkast: ReturnType<typeof useHarUtkast>['data'];
     harUbehandledeDialoger: boolean;
-    harAapOgInnvilgetUforetrygd: boolean;
-    erSykmeldtUtenArbeidsgiverOgInnvilgetUforetrygd: boolean;
+    brukerFnr: string;
 }
 
-export function AvsluttOppfolgingInfoText({
-    harUtkast,
-    harUbehandledeDialoger,
-    harAapOgInnvilgetUforetrygd,
-    erSykmeldtUtenArbeidsgiverOgInnvilgetUforetrygd
-}: Props) {
+export function AvsluttOppfolgingInfoText({ harUtkast, harUbehandledeDialoger, brukerFnr }: Props) {
+    const { avsluttOppfolgingStatus } = useAvsluttOppfolgingStatus(brukerFnr);
+    const harAapOgInnvilgetUforetrygd =
+        (avsluttOppfolgingStatus?.harAap && avsluttOppfolgingStatus?.harUforetrygd) ?? false;
+    const erSykmeldtUtenArbeidsgiverOgInnvilgetUforetrygd =
+        (avsluttOppfolgingStatus?.erSykmeldtUtenArbeidsgiver && avsluttOppfolgingStatus?.harUforetrygd) ?? false;
+
     const avslutningstekst =
         'Her avslutter du brukerens oppfølgingsperiode og legger inn en kort begrunnelse om hvorfor.';
 
