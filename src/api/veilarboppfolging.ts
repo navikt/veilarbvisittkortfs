@@ -25,6 +25,7 @@ export interface AvslutningStatus {
     erArbeidssoeker: boolean;
     harAap: boolean;
     erSykmeldtUtenArbeidsgiver: boolean;
+    harUforetrygd: boolean;
 }
 
 export interface Oppfolging {

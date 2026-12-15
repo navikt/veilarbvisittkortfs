@@ -20,7 +20,8 @@ const mockAvslutningStatus: AvslutningStatus = {
     erDeltakerIUngdomsprogrammet: true,
     erArbeidssoeker: true,
     harAap: true,
-    erSykmeldtUtenArbeidsgiver: true
+    erSykmeldtUtenArbeidsgiver: true,
+    harUforetrygd: false
 };
 
 const mockOppfolgingAvsluttetStatus: AvslutningStatus = {
@@ -33,7 +34,8 @@ const mockOppfolgingAvsluttetStatus: AvslutningStatus = {
     erDeltakerIUngdomsprogrammet: false,
     erArbeidssoeker: false,
     harAap: true,
-    erSykmeldtUtenArbeidsgiver: false
+    erSykmeldtUtenArbeidsgiver: false,
+    harUforetrygd: false
 };
 
 const mockInnstillingsHistorikk: InnstillingHistorikkInnslag[] = [

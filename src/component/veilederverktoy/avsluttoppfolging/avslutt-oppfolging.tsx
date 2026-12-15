@@ -37,6 +37,10 @@ function AvsluttOppfolging({ brukerFnr }: { brukerFnr: string }) {
     const { data: harUtkast, isLoading: harUtkastIsLoading } = useHarUtkast(
         statusState === KanAvslutteModalState.kanAvslutte ? brukerFnr : null
     );
+    const harAapOgInnvilgetUforetrygd =
+        (avsluttOppfolgingStatus?.harAap && avsluttOppfolgingStatus?.harUforetrygd) ?? false;
+    const erSykmeldtUtenArbeidsgiverOgInnvilgetUforetrygd =
+        (avsluttOppfolgingStatus?.erSykmeldtUtenArbeidsgiver && avsluttOppfolgingStatus?.harUforetrygd) ?? false;
 
     const harUbehandledeDialoger = dialogerData ? selectHarUbehandledeDialoger(dialogerData) : false;
     const modalState =
@@ -106,6 +110,10 @@ function AvsluttOppfolging({ brukerFnr }: { brukerFnr: string }) {
                     <KanAvsluttesInnhold
                         harUtkast={harUtkast}
                         harUbehandledeDialoger={harUbehandledeDialoger}
+                        harAapOgInnvilgetUforetrygd={harAapOgInnvilgetUforetrygd}
+                        erSykmeldtUtenArbeidsgiverOgInnvilgetUforetrygd={
+                            erSykmeldtUtenArbeidsgiverOgInnvilgetUforetrygd
+                        }
                         handleSubmit={handleSubmitAvsluttOppfolging}
                         formikRef={formikRef}
                     />
