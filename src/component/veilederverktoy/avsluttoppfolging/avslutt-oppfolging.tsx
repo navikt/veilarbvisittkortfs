@@ -106,6 +106,7 @@ function AvsluttOppfolging({ brukerFnr }: { brukerFnr: string }) {
                     <KanAvsluttesInnhold
                         harUtkast={harUtkast}
                         harUbehandledeDialoger={harUbehandledeDialoger}
+                        brukerFnr={brukerFnr}
                         handleSubmit={handleSubmitAvsluttOppfolging}
                         formikRef={formikRef}
                     />

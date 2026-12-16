@@ -9,15 +9,20 @@ import { AvsluttOppfolgingInfoText } from './avslutt-oppfolging-info-text';
 interface Props {
     harUtkast: ReturnType<typeof useHarUtkast>['data'];
     harUbehandledeDialoger: boolean;
+    brukerFnr: string;
     handleSubmit: (values: BegrunnelseValues) => void;
     formikRef: RefObject<FormikProps<BegrunnelseValues> | null>;
 }
 
-export function KanAvsluttesInnhold({ harUtkast, harUbehandledeDialoger, handleSubmit, formikRef }: Props) {
+export function KanAvsluttesInnhold({ harUtkast, harUbehandledeDialoger, brukerFnr, handleSubmit, formikRef }: Props) {
     return (
         <Formik<BegrunnelseValues> initialValues={{ begrunnelse: '' }} onSubmit={handleSubmit} innerRef={formikRef}>
             <>
-                <AvsluttOppfolgingInfoText harUbehandledeDialoger={harUbehandledeDialoger} harUtkast={harUtkast} />
+                <AvsluttOppfolgingInfoText
+                    harUbehandledeDialoger={harUbehandledeDialoger}
+                    harUtkast={harUtkast}
+                    brukerFnr={brukerFnr}
+                />
                 <Form>
                     <BegrunnelseTextArea tekstariaLabel="Begrunnelse" />
                     <BegrunnelseFooter spinner={false} />

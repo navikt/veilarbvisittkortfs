@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
                   erArbeidssoeker?: boolean;
                   harAap?: boolean;
                   erSykmeldtUtenArbeidsgiver?: boolean;
+                  harUforetrygd?: boolean;
               },
         avsluttOppfolgingStatusLoading: true
     },
@@ -103,7 +104,8 @@ describe('AvsluttOppfolging', () => {
                 erDeltakerIUngdomsprogrammet: true,
                 erArbeidssoeker: true,
                 harAap: true,
-                erSykmeldtUtenArbeidsgiver: true
+                erSykmeldtUtenArbeidsgiver: true,
+                harUforetrygd: false
             },
             avsluttOppfolgingStatusLoading: false
         };
