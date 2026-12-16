@@ -13,9 +13,7 @@ import { GraphqlResponse } from '../../api/GraphqlUtils';
 const mockAvslutningStatus: AvslutningStatus = {
     kanAvslutte: false,
     underOppfolging: true,
-    inaktiveringsDato: null,
     underKvp: true,
-    erIserv: true,
     harAktiveTiltaksdeltakelser: true,
     erDeltakerIUngdomsprogrammet: true,
     erArbeidssoeker: true,
@@ -26,9 +24,7 @@ const mockAvslutningStatus: AvslutningStatus = {
 const mockOppfolgingAvsluttetStatus: AvslutningStatus = {
     kanAvslutte: false,
     underOppfolging: false,
-    inaktiveringsDato: null,
     underKvp: false,
-    erIserv: false,
     harAktiveTiltaksdeltakelser: false,
     erDeltakerIUngdomsprogrammet: false,
     erArbeidssoeker: false,
