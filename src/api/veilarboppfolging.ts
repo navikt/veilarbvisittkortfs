@@ -15,11 +15,9 @@ export interface OppfolgingStatus {
 }
 
 export interface AvslutningStatus {
-    inaktiveringsDato: StringOrNothing;
     kanAvslutte: boolean;
     underKvp: boolean;
     underOppfolging: boolean;
-    erIserv: boolean;
     harAktiveTiltaksdeltakelser: boolean;
     erDeltakerIUngdomsprogrammet: boolean;
     erArbeidssoeker: boolean;
